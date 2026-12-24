@@ -1,0 +1,1242 @@
+.game {
+  --gutter: clamp(15px, 2.12vw, 45px);
+  --left: clamp(183px, 14.4vw, 258px);
+  --right: clamp(225px, 17.9vw, 312px);
+  --top: clamp(82px, 11vh, 120px);
+  --bottom: clamp(138px, 18vh, 190px);
+  pointer-events: none;
+  font-size: 15px;
+}
+.game button,
+.game input,
+.game .paper,
+.game .toolbar,
+.game .inventory {
+  pointer-events: auto;
+}
+.paper {
+  border-radius: 22px;
+  padding: 18px;
+  backdrop-filter: blur(11px);
+}
+#app {
+  touch-action: manipulation;
+}
+#app:has(.game) {
+  pointer-events: none;
+}
+.topbar,
+.side,
+.info,
+.toolbar,
+.orbit,
+.pin,
+.reread,
+.sun-arrow,
+#boardzone,
+.photo-controls {
+  position: absolute;
+}
+.topbar,
+.origin,
+.inventory,
+.inventory > div,
+.amt,
+.goal-hd,
+.objectives button,
+.giftbar,
+.weather-now,
+.weather-now b,
+.forecast,
+.layers,
+.orbit,
+.info-name,
+.tags,
+.estimate,
+.gain,
+.choices,
+.toolbar,
+.racks,
+.card > span,
+.harvest > span,
+.grow,
+.photo-controls {
+  display: flex;
+  align-items: center;
+}
+.topbar {
+  top: max(2.77vh, env(safe-area-inset-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  justify-content: space-between;
+  z-index: 8;
+}
+.origin {
+  gap: 13px;
+}
+.mapname {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+}
+.mapname b {
+  font-size: clamp(16px, 1.28vw, 23px);
+  font-weight: 900;
+  color: #103d3a;
+  text-shadow: 0 1px 3px #fff9;
+}
+.mapname small {
+  font-size: 12px;
+  letter-spacing: 0.063em;
+  color: #123f35;
+}
+.inventory {
+  padding: 9px 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper);
+  border: 1px solid #fffceb;
+  border-radius: 28px;
+  box-shadow: var(--softShadow);
+  justify-content: space-around;
+  font-variant-numeric: tabular-nums;
+}
+.inventory > div {
+  gap: 7px;
+  padding: 2px clamp(16px, 1.73vw, 38px);
+  border-right: 1px solid var(--hair);
+  white-space: nowrap;
+}
+.inventory > div:last-child {
+  border: 0;
+}
+.amt {
+  gap: 4px;
+  font-weight: 900;
+}
+.light .icon {
+  color: #c98619;
+}
+.seed .icon {
+  color: #4b8a45;
+}
+.life .icon,
+.goal-hd .icon {
+  color: #c86650;
+}
+.inventory .amt {
+  font-size: 18px;
+  gap: 7px;
+}
+.inventory i {
+  color: #417450;
+  font-size: 13px;
+  font-weight: 800;
+}
+#boardzone {
+  top: var(--top);
+  bottom: var(--bottom);
+  left: calc(var(--gutter) + var(--left) + 5px);
+  right: calc(var(--gutter) + var(--right) + 5px);
+}
+.side {
+  top: var(--top);
+  z-index: 6;
+}
+.goals {
+  left: var(--gutter);
+  width: var(--left);
+}
+.sky-info,
+.info {
+  right: var(--gutter);
+  width: var(--right);
+}
+.goal-hd {
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.goal-hd strong {
+  margin-left: auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.progress {
+  height: 6px;
+  border-radius: 5px;
+  background: #cdd5b8;
+  overflow: hidden;
+  margin: 10px 0 17px;
+}
+.progress i {
+  height: 100%;
+  display: block;
+  background: #db8452;
+  transition: width 0.3s;
+}
+.objectives {
+  margin-top: 11px;
+  display: grid;
+  gap: 5px;
+}
+.objectives button {
+  justify-content: flex-start;
+  font-size: 13px;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  text-align: left;
+}
+.objectives .focused {
+  background: #fbdf97;
+}
+.objectives button em {
+  margin-left: auto;
+  color: #1188a1;
+}
+.objectives button.awake {
+  color: #377e55;
+  background: #deebc4;
+}
+.objectives button.ready {
+  border-color: #7cb854;
+  background: #eeefc5;
+}
+.giftbar {
+  gap: 8px;
+  margin-top: 12px;
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+}
+.giftbar button {
+  background: #f2e0a7;
+  color: #82611e;
+  border-radius: 50%;
+  padding: 7px;
+  font-size: 14px;
+}
+.weather-now {
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 14px;
+}
+.weather-now b {
+  gap: 6px;
+  white-space: nowrap;
+}
+.weather-now .icon {
+  color: #bd7c14;
+}
+.weather-now span {
+  font-size: 12px;
+  color: var(--soft);
+  text-align: right;
+}
+.forecast,
+.layers {
+  gap: 5px;
+  margin-top: 13px;
+}
+.forecast button,
+.layers button {
+  flex: 1;
+  gap: 5px;
+  font-size: 12px;
+  background: #e9eddb;
+  border-radius: 11px;
+  height: 39px;
+  white-space: nowrap;
+}
+.layers {
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+.layers button {
+  height: 35px;
+  background: transparent;
+}
+.forecast button.chosen {
+  background: #ffe3a5;
+  color: #7d5418;
+}
+.layers button.chosen {
+  color: var(--egg);
+  background: var(--green);
+}
+.legend {
+  font-size: 11px;
+  color: var(--soft);
+  margin-top: 8px;
+}
+.pin {
+  left: 0;
+  top: 0;
+  z-index: 4;
+  color: #774416;
+  background: #ffcd67;
+  border: 2px solid #fff9e7;
+  box-shadow: 0 4px 12px #61431347;
+  border-radius: 21px;
+  width: 33px;
+  height: 33px;
+  transition: background 0.19s;
+}
+.pin .icon {
+  font-size: 14px;
+}
+.pin.shade {
+  color: #5a377e;
+  background: #e7c5fd;
+}
+.pin.ray {
+  color: #136468;
+  background: #9debea;
+}
+.pin.awake,
+.pin.ready {
+  color: #fff;
+  background: #289573;
+}
+.pin.ready {
+  box-shadow: 0 0 0 5px #97db8296;
+}
+.pin:after {
+  content: '';
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-top-color: #fff9e7;
+  position: absolute;
+  bottom: -11px;
+  transform: rotate(var(--bearing, 0rad));
+  transform-origin: 50% calc(-1 * var(--pin-radius, 16px));
+  opacity: var(--tail, 1);
+}
+.info {
+  top: calc(var(--top) + 195px);
+  padding: 16px 18px 17px;
+  z-index: 5;
+  max-height: calc(100dvh - var(--top) - 280px);
+  overflow-y: auto;
+}
+.info-name {
+  font-size: 17px;
+  gap: 8px;
+  font-weight: 900;
+  min-height: 35px;
+}
+.info-name .art {
+  width: 35px;
+  height: 35px;
+}
+.info p {
+  color: var(--soft);
+  line-height: 1.57;
+  font-size: 13px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+.info .tiny {
+  width: 26px;
+  height: 26px;
+  background: #3f705312;
+  border: none;
+  box-shadow: none;
+  position: absolute;
+  right: 12px;
+  top: 13px;
+  font-size: 13px;
+}
+.tags {
+  color: #b77d21;
+  gap: 3px;
+  margin-right: 20px;
+  font-size: 13px;
+}
+.tags .icon:first-child:not(:last-child) {
+  color: #238f9f;
+}
+.tip {
+  font-size: 13px;
+  color: #9e6415;
+  margin-top: 8px;
+  display: block;
+}
+.estimate,
+.gain {
+  margin-top: 12px;
+  font-size: 13px;
+  gap: 11px;
+}
+.estimate em {
+  margin-left: auto;
+  color: var(--green);
+  font-size: 12px;
+}
+.choices {
+  gap: 6px;
+}
+.game .info .choices .circle {
+  padding: 0;
+  flex-shrink: 0;
+  width: 32px;
+}
+.choices .grow {
+  min-width: 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+.choices .amt {
+  gap: 2px;
+}
+.choices .circle,
+.info .button,
+.grow {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 8px;
+  margin-top: 13px;
+  box-shadow: none;
+  border-radius: 13px;
+}
+.choices .circle {
+  height: 38px;
+  width: 38px;
+  padding: 0;
+}
+.info .green {
+  width: 100%;
+  margin-bottom: 3px;
+}
+.info .danger {
+  color: #9d553c;
+  background: #fae8d3;
+}
+.grow {
+  padding: 7px;
+  background: #deebc8;
+  gap: 4px;
+}
+.grow .icon {
+  width: 14px;
+}
+.orbit {
+  bottom: var(--bottom);
+  left: var(--gutter);
+  gap: 6px;
+  z-index: 5;
+  flex-wrap: wrap;
+  max-width: var(--left);
+}
+.orbit .circle {
+  height: 36px;
+  width: 36px;
+  font-size: 14px;
+}
+.orbit button:nth-child(4) {
+  margin-left: 0;
+}
+.sun-arrow {
+  width: 37px;
+  height: 37px;
+  color: #bc7815;
+  background: #ffedb1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  top: var(--top);
+  left: 50%;
+  z-index: 3;
+  box-shadow: 0 1px 4px #bd7e3b33;
+  transform-origin: center;
+  pointer-events: none;
+}
+.sun-arrow i {
+  position: absolute;
+  bottom: -11px;
+  left: 12px;
+  border: 7px solid transparent;
+  border-top-color: #f4a72b;
+  border-bottom: none;
+}
+.reread {
+  top: calc(var(--top) - 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fce4ac;
+  color: #744c16;
+  border-radius: 23px;
+  font-size: 14px;
+  padding: 10px 16px;
+  white-space: nowrap;
+  z-index: 7;
+}
+.toolbar {
+  left: 50%;
+  bottom: max(3vh, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  gap: 14px;
+  z-index: 9;
+  max-width: 96%;
+  align-items: stretch;
+}
+.racks {
+  padding: 9px;
+  gap: 5px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: clamp(76px, 6.08vw, 109px);
+  height: clamp(89px, 11.9vh, 127px);
+  border-radius: 16px;
+  border: 1.7px solid transparent;
+  gap: 4px;
+  padding: 5px;
+  font-size: 14px;
+}
+.card .art {
+  height: clamp(36px, 5.57vh, 62px);
+  width: clamp(36px, 5.57vh, 62px);
+}
+.card b {
+  font-size: 13px;
+  font-weight: 900;
+}
+.card > span {
+  font-size: 12px;
+  gap: 7px;
+}
+.card .amt {
+  gap: 2px;
+}
+.card .icon {
+  width: 14px;
+  height: 14px;
+}
+.card.poor {
+  opacity: 0.55;
+}
+.card.selected {
+  background: #e2ebc8;
+  border-color: #367458;
+  box-shadow: inset 0 0 0 2px #fff9d5;
+}
+.harvest {
+  border-radius: 22px;
+  flex: none;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px 19px;
+  width: clamp(144px, 13vw, 225px);
+}
+.harvest > span {
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 900;
+}
+.harvest > span .icon:first-child {
+  color: #ffda73;
+}
+.harvest > span .icon:last-child {
+  width: 17px;
+}
+.harvest small {
+  font-size: 13px;
+  color: #d5f0d9;
+}
+.album {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: max(16px, env(safe-area-inset-top));
+  padding: 9px 19px;
+  border-radius: 27px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.album .circle {
+  background: #155d49;
+  color: #fff7d8;
+  box-shadow: none;
+  width: 36px;
+  height: 36px;
+}
+.album b {
+  font-size: 14px;
+}
+.album small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #b35236;
+  font-weight: 800;
+}
+.album input {
+  width: min(37vw, 270px);
+  accent-color: #156649;
+  cursor: pointer;
+  touch-action: pan-y;
+  height: 28px;
+}
+@media (max-height: 550px) {
+  .album {
+    top: 2%;
+    padding: 4px 14px;
+  }
+  .album b,
+  .album small {
+    font-size: 11px;
+  }
+  .photo-controls .button {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
+.photo-controls {
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  white-space: nowrap;
+  gap: 10px;
+  bottom: max(4%, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.game:has(.reread) .info .green,
+.game:has(.reread) .choices {
+  display: none;
+}
+@media (min-width: 781px) and (max-width: 1110px) {
+  .game {
+    --left: 161px;
+    --right: 201px;
+    --gutter: 14px;
+    --top: 78px;
+    --bottom: 135px;
+  }
+  .game .paper:not(.racks) {
+    padding: 13px 12px;
+  }
+  .game .circle:not(.tiny) {
+    width: 35px;
+    height: 35px;
+    font-size: 14px;
+  }
+  .inventory > div {
+    padding: 0 10px;
+  }
+  .inventory .amt {
+    font-size: 15px;
+  }
+  .goal-hd,
+  .goal-hd strong {
+    font-size: 12px;
+  }
+  .forecast button,
+  .layers button {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .info {
+    top: calc(var(--top) + 185px);
+  }
+  .card {
+    width: 69px;
+  }
+  .racks {
+    gap: 3px;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+  .harvest {
+    width: 132px;
+    padding: 8px;
+  }
+}
+@media (max-height: 710px) and (min-width: 781px) {
+  .game {
+    --top: 67px;
+    --bottom: 114px;
+  }
+  .topbar {
+    top: 12px;
+  }
+  .side,
+  .game .info {
+    padding: 10px 12px;
+  }
+  .forecast,
+  .layers {
+    margin-top: 7px;
+  }
+  .forecast button,
+  .layers button {
+    height: 28px;
+  }
+  .layers {
+    padding-top: 6px;
+  }
+  .game .info {
+    top: calc(var(--top) + 148px);
+    max-height: calc(100dvh - 304px);
+  }
+  .game .info p {
+    margin-top: 5px;
+    line-height: 1.42;
+  }
+  .card {
+    height: 78px;
+    gap: 2px;
+  }
+  .card .art {
+    height: 32px;
+    width: 32px;
+  }
+  .racks {
+    padding: 6px;
+  }
+  .toolbar {
+    bottom: 11px;
+  }
+  .objectives button {
+    padding: 4px 7px;
+  }
+  .orbit .circle {
+    height: 31px;
+    width: 31px;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 1.08) {
+  .game {
+    --gutter: 13px;
+    --top: 152px;
+    --bottom: 189px;
+    --left: 0px;
+    --right: 0px;
+  }
+  .topbar {
+    top: max(12px, env(safe-area-inset-top));
+  }
+  .game .circle:not(.tiny) {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+  .origin {
+    gap: 7px;
+  }
+  .mapname b {
+    font-size: 15px;
+  }
+  .mapname small {
+    font-size: 11px;
+  }
+  .inventory {
+    top: 43px;
+    width: 100%;
+    height: 38px;
+  }
+  .inventory > div {
+    padding: 0;
+    flex: 1;
+    justify-content: center;
+  }
+  .inventory .amt {
+    font-size: 15px;
+  }
+  .inventory i {
+    font-size: 11px;
+  }
+  .goals {
+    top: 102px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: auto;
+    padding: 7px 11px;
+    border-radius: 17px;
+    height: 37px;
+  }
+  .objectives,
+  .giftbar,
+  .progress,
+  .goal-hd b {
+    display: none;
+  }
+  .goal-hd,
+  .goal-hd strong {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .sky-info {
+    padding: 0;
+    top: 102px;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    box-shadow: none;
+    border: none;
+    backdrop-filter: none;
+  }
+  .forecast {
+    display: flex;
+    margin: 0;
+    gap: 3px;
+  }
+  .forecast button {
+    font-size: 12px;
+    width: 31px;
+    height: 34px;
+    box-shadow: 0 2px 0 #42685420;
+    background: var(--paper);
+  }
+  .forecast span,
+  .weather-now,
+  .legend {
+    display: none;
+  }
+  .layers {
+    margin: 0;
+    position: absolute;
+    right: 0;
+    top: 49px;
+    display: grid;
+    border: 0;
+    gap: 5px;
+    padding: 0;
+  }
+  .layers button {
+    width: 34px;
+    height: 34px;
+    font-size: 0;
+    background: var(--paper);
+    box-shadow: 0 1px 5px #22442a21;
+  }
+  .layers .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .orbit {
+    left: 13px;
+    top: 151px;
+    bottom: auto;
+    display: flex;
+    gap: 5px;
+    max-width: calc(100vw - 80px);
+  }
+  #boardzone {
+    left: 15px;
+    right: 15px;
+    top: 163px;
+    bottom: var(--bottom);
+  }
+  .game:has(.info.expanded) #boardzone {
+    bottom: 234px;
+  }
+  .info {
+    left: var(--gutter);
+    top: auto;
+    bottom: calc(max(1.8%, env(safe-area-inset-bottom)) + 100px);
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    max-height: 124px;
+    padding: 10px 13px;
+    border-radius: 17px;
+  }
+  .info:not(.expanded) {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+    min-height: 57px;
+  }
+  .info-name {
+    font-size: 14px;
+    min-height: 26px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .info-name .art {
+    height: 27px;
+    width: 27px;
+  }
+  .info p,
+  .info .tip,
+  .info .gain,
+  .info .estimate {
+    font-size: 12px;
+    margin: 2px 0;
+    line-height: 1.4;
+  }
+  .info .tiny {
+    top: 8px;
+    right: 10px;
+    width: 25px;
+    height: 25px;
+  }
+  .info.expanded {
+    padding-right: 15px;
+  }
+  .estimate,
+  .gain,
+  .tip {
+    min-height: 25px;
+    justify-self: start;
+    align-self: center;
+  }
+  .estimate em {
+    font-size: 11px;
+  }
+  .game .info .button,
+  .game .info .grow,
+  .game .info .choices .circle {
+    min-height: 32px;
+    height: 32px;
+    font-size: 12px;
+    margin: 3px 0;
+    padding: 6px 10px;
+    border-radius: 11px;
+  }
+  .info .choices,
+  .info > .green {
+    width: auto;
+    justify-self: end;
+    justify-content: end;
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .choices .green {
+    width: auto;
+  }
+  .estimate,
+  .gain,
+  .tip {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .toolbar {
+    left: var(--gutter);
+    right: var(--gutter);
+    transform: none;
+    bottom: max(1.8%, env(safe-area-inset-bottom));
+    gap: 7px;
+    max-width: none;
+  }
+  .racks {
+    border-radius: 18px;
+    gap: 2px;
+    padding: 6px;
+    scrollbar-width: none;
+  }
+  .card {
+    height: 76px;
+    width: 64px;
+    gap: 3px;
+    border-radius: 13px;
+  }
+  .card .art {
+    width: 32px;
+    height: 32px;
+  }
+  .card b {
+    font-size: 11px;
+  }
+  .card > span {
+    font-size: 10px;
+  }
+  .card .icon {
+    width: 12px;
+    height: 12px;
+  }
+  .harvest {
+    width: 89px;
+    padding: 5px;
+    border-radius: 19px;
+  }
+  .harvest > span {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .harvest > span .icon:last-child {
+    display: none;
+  }
+  .harvest small {
+    font-size: 10px;
+  }
+  .pin {
+    width: 27px;
+    height: 27px;
+    --pin-radius: 13px;
+  }
+  .pin .icon {
+    font-size: 12px;
+  }
+  .reread {
+    top: 147px;
+    font-size: 12px;
+  }
+  .game .sun-arrow {
+    width: 27px;
+    height: 27px;
+    font-size: 13px;
+  }
+  .game .sun-arrow i {
+    left: 7px;
+  }
+  .sun-arrow {
+    box-shadow:
+      0 0 0 3px #fffa,
+      0 0 14px #ee941a8a;
+  }
+  .game .navgroup {
+    gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .game .circle:not(.tiny) {
+    width: 30px;
+    height: 30px;
+  }
+  .mapname b {
+    font-size: 13px;
+  }
+  .origin .mapname {
+    max-width: 108px;
+  }
+  .game .info p {
+    font-size: 11px;
+  }
+  .info .estimate em {
+    display: none;
+  }
+}
+@media (max-height: 565px) and (min-aspect-ratio: 1.09) {
+  .game {
+    --gutter: 11px;
+    --top: 57px;
+    --left: 111px;
+    --right: 166px;
+    --bottom: 92px;
+  }
+  .game .topbar {
+    top: 9px;
+    left: 10px;
+    right: 10px;
+  }
+  .topbar .inventory {
+    position: absolute;
+    top: 0;
+    width: auto;
+    height: 34px;
+    left: 49%;
+  }
+  .inventory > div {
+    padding: 0 7px;
+    gap: 3px;
+  }
+  .inventory .amt {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .inventory i {
+    font-size: 10px;
+  }
+  .game .circle:not(.tiny) {
+    height: 29px;
+    width: 29px;
+    font-size: 12px;
+  }
+  .mapname small {
+    font-size: 10px;
+  }
+  .mapname b {
+    font-size: 13px;
+  }
+  #boardzone,
+  .game:has(.info.expanded) #boardzone {
+    left: 123px;
+    right: 180px;
+    top: 47px;
+    bottom: 93px;
+  }
+  .goals {
+    top: 54px;
+    padding: 8px;
+    width: auto;
+    height: auto;
+    display: grid;
+    gap: 4px;
+  }
+  .game .goal-hd {
+    font-size: 12px;
+  }
+  .goal-hd b,
+  .progress,
+  .objectives,
+  .giftbar,
+  .legend {
+    display: none;
+  }
+  .sky-info {
+    top: 53px;
+    padding: 0;
+    display: flex;
+    width: auto;
+    gap: 4px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .sky-info .forecast,
+  .sky-info .layers {
+    margin: 0;
+    display: flex;
+    gap: 3px;
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  .forecast button,
+  .layers button {
+    font-size: 0;
+    gap: 0;
+    width: 25px;
+    height: 26px;
+    box-shadow: none;
+    background: var(--paper);
+    border-radius: 9px;
+  }
+  .forecast .icon,
+  .layers .icon {
+    width: 15px;
+    height: 15px;
+  }
+  .forecast span,
+  .weather-now {
+    display: none;
+  }
+  .game .info .choices {
+    gap: 3px;
+  }
+  .game .info .choices .circle {
+    width: 26px;
+    padding: 0;
+  }
+  .game .info .choices .grow {
+    gap: 2px;
+    padding: 4px;
+  }
+  .game .info .choices .amt {
+    gap: 1px;
+  }
+  .orbit {
+    top: 125px;
+    left: 12px;
+    bottom: auto;
+    display: grid;
+    grid-template-columns: 30px 30px;
+    gap: 4px;
+  }
+  .game .info {
+    top: 90px;
+    bottom: auto;
+    left: auto;
+    right: var(--gutter);
+    width: 171px;
+    display: block;
+    padding: 8px 10px;
+    max-height: calc(100dvh - 179px);
+    border-radius: 15px;
+  }
+  .info-name {
+    font-size: 12px;
+    min-height: 19px;
+  }
+  .info-name .art {
+    width: 23px;
+    height: 23px;
+  }
+  .game .info p,
+  .info .estimate,
+  .info .gain,
+  .info .tip {
+    font-size: 11px;
+    margin: 4px 0;
+    min-height: 0;
+  }
+  .info .estimate em {
+    display: none;
+  }
+  .game .info .button,
+  .game .info .grow,
+  .game .info .choices .circle {
+    min-height: 26px;
+    height: 27px;
+    font-size: 11px;
+    margin: 3px 0;
+    padding: 5px 8px;
+    border-radius: 10px;
+  }
+  .toolbar {
+    bottom: 8px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 97%;
+    gap: 6px;
+  }
+  .racks {
+    padding: 4px;
+    gap: 2px;
+    border-radius: 16px;
+  }
+  .card {
+    width: 60px;
+    height: 62px;
+    gap: 1px;
+    border-radius: 12px;
+  }
+  .card .art {
+    width: 26px;
+    height: 26px;
+  }
+  .card b {
+    font-size: 11px;
+  }
+  .card > span {
+    font-size: 10px;
+  }
+  .harvest {
+    width: 104px;
+    padding: 5px;
+    border-radius: 16px;
+  }
+  .harvest > span {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .harvest small {
+    font-size: 10px;
+  }
+}
