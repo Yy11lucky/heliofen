@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { butterfly, sunRing } from './wildlife.ts'
+import { tileRoof, porch, millwork, spinner, gondola } from './village.ts'
 import { Clay, glowMat, glazeMat, light } from './clay.ts'
 import type { Vec, Tint } from './clay.ts'
-import { fir, apple, pick, flower, mushroom, fence, groundcover, sprout } from './flora.ts'
+import { fir, apple, pick, flower, mushroom, fence, groundcover } from './flora.ts'
 import type { Palette } from './flora.ts'
 import type { Tile, TileFlux } from './garden.ts'
 import { rand } from './atlas.ts'
@@ -49,23 +51,12 @@ function cottage(s: Clay, up: boolean, p: Palette) {
     s.brick(dark, [0.496 * sign, 0.412, 0.443], [0.065, 0.724, 0.062])
     s.brick(dark, [0.56 * sign, 0.42, 0], [0.046, 0.71, 0.06])
     s.brick(dark, [0.31 * sign, 1.056, 0], [0.949, 0.138, 1.189], [0, 0, -sign * 0.744], true)
-    for (let j = 0; j < 4; j++) {
-      const xx = 0.116 + j * 0.156,
-        yy = 1.416 - j * 0.141
-      for (let k = 0; k < 6; k++)
-        s.brick(
-          light(p.accent, 0.794 + 0.066 * ((j + 3 * k) % 5)),
-          [xx * sign, yy, k * 0.197 - 0.494],
-          [0.266, 0.113, 0.205],
-          [0, 0, -sign * 0.729],
-          true,
-        )
-    }
+    tileRoof(s, p, sign)
     s.brick(blue, [sign * 0.553, 0.518, 0.189], [0.072, 0.264, 0.22])
     s.brick(0xffc351, [sign * 0.599, 0.538, 0.19], [0.029, 0.198, 0.16])
     s.brick(dark, [sign * 0.62, 0.513, 0.19], [0.023, 0.215, 0.022])
   }
-  s.stick(roof, [0, 1.51, -0.639], [0, 1.51, 0.64], 0.069)
+  porch(s, p)
   s.brick(dark, [0, 0.779, 0.444], [1.16, 0.066, 0.071])
   s.taper(blue, [0, 1.003, 0.46], 0.117, 0.117, 0.06, 12, [Math.PI / 2, 0, 0])
   s.ring(cream, [0, 1.003, 0.503], 0.096, 0.018, [0, 0, 0])
@@ -88,6 +79,7 @@ function cottage(s: Clay, up: boolean, p: Palette) {
   }
 }
 function windmill(s: Clay, up: boolean) {
+  millwork(s, up)
   s.taper(timber, [0, 0.114, 0], 0.494, 0.574, 0.244, 12)
   s.taper(plaster, [0, 0.894, 0], 0.316, 0.474, 1.481, 14)
   for (const h of [0.225, 0.294, 0.997, 1.506])
@@ -138,8 +130,9 @@ function sails(up: boolean) {
   }
   s.taper(blue, [0, 0, 0.052], 0.123, 0.152, 0.126, 14, [Math.PI / 2, 0, 0])
   s.pearl(gold, [0, 0, 0.127], [0.073, 0.073, 0.056])
+  spinner(s, up)
   const o = s.mesh()
-  o.position.set(0, 1.445, 0.629)
+  o.position.set(0, 1.445, 0.709)
   return o
 }
 function hive(s: Clay, up: boolean) {
@@ -188,6 +181,15 @@ function altar(s: Clay, t: Tile) {
   }
   s.ring(awake ? gold : 0xad7956, [0, 1.089, 0], 0.434, 0.052, [0, 0.23, 0])
   s.ring(cream, [0, 1.089, 0], 0.36, 0.023, [0, 0.23, 0])
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * Math.PI) / 6
+    const x = Math.sin(angle) * 0.438
+    s.pebble(
+      i % 3 === 0 ? tone : cream,
+      [x * 0.974, 1.089 + Math.cos(angle) * 0.438, -0.228 * x],
+      i % 3 ? [0.032, 0.039, 0.044] : [0.065, 0.076, 0.073],
+    )
+  }
   s.pebble(awake ? 0xffec6f : tone, [0, 1.091, 0], [0.181, 0.289, 0.181])
   if (awake)
     for (let i = 0; i < 4; i++)
@@ -274,6 +276,7 @@ export function buildTile(
           true,
         )
       }
+      if (hero || up) animatePart(root, anims, butterfly(t.q < 0), 'flutter', phase)
       groundcover(s, p, rnd, false)
       break
     case 'morel':
@@ -314,13 +317,22 @@ export function buildTile(
       for (let i = 0; i < 3; i++) {
         const puff = new Clay()
         puff.pearl(0xfff6e0, [0, 0, 0], [0.086, 0.092, 0.078])
-        const o = puff.mesh(glowMat, false)
+        const o = puff.mesh(
+          new T.MeshBasicMaterial({
+            color: 0xfff4d8,
+            transparent: true,
+            depthWrite: false,
+            opacity: 0.54,
+          }),
+          false,
+        )
         o.position.set(-0.391, 1.669, -0.251)
         animatePart(root, anims, o, 'smoke', phase + i * 2.094)
       }
       break
     case 'altar':
       altar(s, t)
+      if (t.awake) animatePart(root, anims, sunRing(), 'eddy', phase)
       break
     case 'lens':
       lens(s, t)
@@ -328,7 +340,7 @@ export function buildTile(
       break
     case 'spring': {
       const water = new Clay()
-      water.taper(0x22b9c2, [0, 0.106, 0], 0.639, 0.656, 0.119, 18)
+      water.taper(0x22b9c2, [0, 0.106, 0], 0.639, 0.656, 0.119, 28)
       water.ring(0xaffcdd, [0, 0.178, 0], 0.49, 0.019)
       for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI) / 6
@@ -339,20 +351,29 @@ export function buildTile(
           [0, a, 0],
         )
       }
-      root.add(water.mesh(glazeMat))
       s.taper(0x6ca496, [0, 0.31, 0], 0.135, 0.249, 0.391, 8)
       s.taper(0xeec878, [0, 0.558, 0], 0.359, 0.154, 0.117, 10)
       s.taper(0x38cdbb, [0, 0.635, 0], 0.315, 0.326, 0.08, 12)
       for (let i = 0; i < 5; i++) {
         const a = i * 1.257
-        s.stick(
-          0x66efe4,
-          [Math.sin(a) * 0.294, 0.622, Math.cos(a) * 0.294],
-          [Math.sin(a) * 0.395, 0.181, Math.cos(a) * 0.395],
-          0.043,
-          0.051,
-        )
+        const lip = (u: number): Vec => {
+          const r = 0.257 + 0.231 * u - 0.052 * u * u
+          return [
+            Math.sin(a) * r,
+            0.654 + 0.062 * Math.sin(u * Math.PI * 0.97) - 0.495 * u * u,
+            Math.cos(a) * r,
+          ]
+        }
+        for (let j = 0; j < 7; j++) water.stick(0x56dedb, lip(j / 7), lip((j + 1) / 7), 0.034, 0.035, 8)
+        water.pearl(0xb0fff5, lip(1), [0.059, 0.06, 0.058])
+        water.ring(0x7beadc, [lip(1)[0], 0.175, lip(1)[2]], 0.082, 0.009, undefined, 15)
+        const bud = lip(0.46)
+        s.pearl(gold, [bud[0], 0.558, bud[2]], [0.069, 0.091, 0.063], [0, a, 0], 7)
       }
+      root.add(water.mesh(glazeMat, false))
+      s.ring(gold, [0, 0.631, 0], 0.331, 0.024)
+      s.ring(cream, [0, 0.529, 0], 0.288, 0.023)
+      s.ring(blue, [0, 0.278, 0], 0.211, 0.035)
       const drop = new Clay()
       drop.pearl(0x56ffe4, [0, 0, 0], [0.161, 0.155, 0.161])
       drop.taper(0x7efff1, [0, 0.14, 0], 0.012, 0.154, 0.245, 12)
@@ -362,13 +383,9 @@ export function buildTile(
       break
     }
     case 'canal':
-      for (const j of [-1, 1]) {
-        sprout(s, j * 0.443, 0, j * 0.403, 0.244, side, 0.574)
-        s.pebble(0xebd1a6, [j * 0.42, 0.029, j * 0.411], [0.133, 0.086, 0.112])
-      }
       if (!flux.linked) s.ring(0x935337, [0, 0.059, 0], 0.25, 0.04)
   }
-  root.add(s.mesh())
+  if (s.vertices.length) root.add(s.mesh())
   if (up) {
     const tag = new Clay()
     tag.pebble(0xffe559, [0.412, 0.345, 0.45], [0.071, 0.118, 0.077])
@@ -394,6 +411,7 @@ export function airship() {
   s.pearl(timber, [0, -0.839, 0], [0.631, 0.241, 0.291])
   s.brick(blue, [0, -0.76, 0], [0.844, 0.225, 0.45], [0, 0, 0], true)
   for (let i = 0; i < 4; i++) s.pearl(plaster, [-0.27 + 0.18 * i, -0.776, 0.221], [0.047, 0.054, 0.042])
+  gondola(s)
   s.ring(gold, [0, 0, 0.693], 0.206, 0.037, [0, 0, 0])
   s.pebble(blue, [0, 0, 0.69], [0.116, 0.181, 0.081])
   return s.mesh()

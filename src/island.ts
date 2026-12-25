@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { bankside, cascade } from './water.ts'
+import { Contacts } from './contacts.ts'
 import { Clay, light, mix, glowMat, glazeMat } from './clay.ts'
 import type { Vec } from './clay.ts'
 import { apple, fir, pick } from './flora.ts'
@@ -97,6 +99,8 @@ export function terrain(s: State, p: Palette, radius: number, hero: boolean) {
           b = 0.125 + rnd() * 0.211
         const xx = x + Math.cos(a) * 0.877 - Math.sin(a) * u,
           zz = z + Math.sin(a) * 0.877 + Math.cos(a) * u
+        // Keep the spillway open instead of growing vines through the falls.
+        if (hero && t.q === -1 && t.r === 2 && zz > 3.4 && Math.abs(xx) < 0.538) continue
         if (rnd() > 0.28)
           base.pebble(
             mix(p.grass, 0x447438, 0.32 + rnd() * 0.41),
@@ -108,13 +112,22 @@ export function terrain(s: State, p: Palette, radius: number, hero: boolean) {
           const length = 2 + Math.floor(rnd() * 7)
           for (let k = 0; k < length; k++) {
             const v = (1 - k / (length + 1)) * 0.132
+            const along = k % 2 ? 1 : -1
+            const pos: Vec = [
+              xx + Math.cos(a) * 0.136 + Math.sin(a) * along * v * 0.61,
+              -0.25 - 0.139 * k,
+              zz + Math.sin(a) * 0.135 - Math.cos(a) * along * v * 0.61,
+            ]
             base.pearl(
-              k % 2 ? 0x529048 : 0x77a44b,
-              [xx + Math.cos(a) * 0.104 + 0.042 * (k % 2), -0.278 - 0.149 * k, zz + Math.sin(a) * 0.104],
-              [v, v * 1.52, v],
-              [0, a, 0.12],
-              6,
+              k % 2 ? 0x509144 : 0x83ab40,
+              pos,
+              [v * 1.316, v * 1.47, v * 0.627],
+              [0, Math.PI * 0.5 - a, along * 0.594],
+              7,
             )
+            if (k === length - 2 && i === 0) {
+              base.pearl(0xff9b47, [pos[0], pos[1] - 0.074, pos[2]], [0.064, 0.086, 0.071], [0, a, 0], 7)
+            }
           }
         } else if (rnd() > 0.6) {
           base.pebble(
@@ -166,6 +179,7 @@ function basin(
     layer.tri(tone, [x, y, z], points[(i + 1) % points.length], points[i])
 }
 export function irrigation(s: State, f: Projection, hero = false) {
+  const contact = new Contacts()
   const river = new Clay(),
     bank = new Clay(),
     rays = new Clay()
@@ -179,34 +193,23 @@ export function irrigation(s: State, f: Projection, hero = false) {
       for (const [i, k] of around(t.q, t.r).entries()) {
         const to = s.tiles[k]
         if (!to || !['canal', 'spring'].includes(to.kind)) continue
-        const a = (i * Math.PI) / 3,
-          xx = x + Math.cos(a) * 0.49,
-          zz = z + Math.sin(a) * 0.49
+        const a = (i * Math.PI) / 3
         ports.push(a)
-        if (wet) river.brick(0x9bead6, [xx, 0.063, zz], [0.17, 0.009, 0.037], [0, -a, 0])
       }
       if (hero && id === '-1,2') ports.push(Math.PI / 2)
+      if (t.kind === 'canal') bankside(bank, x, z, ports, wet, Math.abs(x + 2 * z))
       basin(bank, 0xe7bc77, x, 0.035, z, ports, 0.418, 0.352)
       basin(river, wet ? 0x139dae : 0xab754a, x, 0.058, z, ports, 0.331, 0.281)
-      if (hero && id === '-1,2') {
-        river.brick(0x139dae, [x, 0.027, z + 0.91], [0.562, 0.064, 0.268])
-        for (let j = 0; j < 6; j++) {
-          const xx = x + (j - 2.5) * 0.094
-          const length = 2.72 + 0.41 * Math.cos(j * 2)
-          river.brick(
-            j % 2 ? 0x3adad7 : 0x21c1cf,
-            [xx, -length * 0.5, z + 0.974],
-            [0.112, length + 0.12, 0.145],
-            [-0.054, 0, 0],
-            true,
-          )
-          river.pearl(0xceffff, [xx, -length, z + 1.06], [0.117, 0.257, 0.116])
-        }
-      }
+      if (hero && id === '-1,2') root.add(cascade(x, z + 0.793))
     }
     if (t.kind !== 'field' && t.kind !== 'canal') {
       const w = t.kind === 'wood' || t.kind === 'rock' || t.kind === 'lodge' ? 0.628 : 0.484
-      bank.taper(mix(0x94b558, 0x34534b, 0.43), [x, 0.009, z], w, w, 0.014, 10)
+      contact.seed(
+        x,
+        z,
+        Math.min(0.918, w + 0.298),
+        t.kind === 'lodge' ? 0.823 : Math.min(0.911, w + 0.29),
+      )
     }
   }
   for (const [a, b] of f.beams) {
@@ -215,22 +218,50 @@ export function irrigation(s: State, f: Projection, hero = false) {
     rays.stick(0x8afffd, from, to, 0.028, 0.017, 6)
     rays.pearl(0xe2fffb, to, [0.101, 0.101, 0.101])
   }
-  root.add(bank.mesh(), river.mesh(glazeMat, false))
+  root.add(bank.mesh(), river.mesh(glazeMat, false), contact.mesh())
   if (f.beams.length) root.add(rays.mesh(glowMat, false))
   return root
 }
-export function tinyIsland(p: Palette, k: number) {
+export function tinyIsland(p: Palette, k: number, snow = false) {
   const s = new Clay(),
     r = rand(k)
   s.taper(light(p.stone, 1.23), [0, -0.52, 0], 1.28, 0.75, 1.09, 8, [0, 0.25, 0], true)
   s.taper(light(p.stone, 0.82), [0.045, -1.39, 0], 0.787, 0.18, 0.745, 7, [0, 0.24, 0], true)
   s.taper(p.grass, [0, 0.063, 0], 1.224, 1.331, 0.245, 8, [0, 0.25, 0], true)
+  // Chipped turf, hanging roots and a tiny lookout anchor the satellite isles.
+  const ledges = rand(k + 128)
+  for (let j = 0; j < 14; j++) {
+    const a = (j * Math.PI) / 7,
+      x = 1.085 * Math.cos(a),
+      z = 1.085 * Math.sin(a)
+    const size = 0.13 + 0.21 * ledges()
+    s.pebble(light(p.stone, 1.07 + ledges() * 0.51), [x, -0.25, z], [size, 0.24 + ledges() * 0.48, size])
+    s.pebble(light(p.grass, 0.86 + ledges() * 0.43), [x, 0.044, z], [size + 0.035, 0.15, size + 0.035])
+    if (j % 3 === 1) {
+      const leaf = pick(p.leaves, ledges)
+      const tip = 3 + Math.floor(ledges() * 5)
+      for (let i = 0; i < tip; i++)
+        s.pebble(
+          light(leaf, 0.82 + 0.42 * ledges()),
+          [x * 1.25 + 0.065 * Math.sin(i * 2.2), 0.01 - i * 0.124, z * 1.25],
+          [0.143 - 0.01 * i, 0.14, 0.123 - 0.01 * i],
+        )
+    }
+  }
+  if (k !== 771) {
+    s.taper(0xffe1af, [0, 0.682, 0], 0.245, 0.314, 1.018, 7)
+    s.taper(0x664735, [0, 1.184, 0], 0.328, 0.37, 0.108, 7)
+    s.taper(0xffcd68, [0, 1.334, 0], 0.212, 0.214, 0.23, 8)
+    s.taper(p.accent, [0, 1.626, 0], 0.044, 0.423, 0.413, 7)
+    s.stick(0x825444, [0, 1.78, 0], [0, 2.27, 0], 0.024)
+    s.tri(p.accent, [0, 2.256, 0], [0.406, 2.145, 0], [0, 2.025, 0])
+  }
   for (let j = 0; j < 5; j++) {
     const a = j * 2.1,
       x = 0.7 * Math.cos(a),
       z = 0.696 * Math.sin(a)
     if (j === 3) apple(s, x, 0.1, z, 0.68 + r() * 0.714, p, r, false)
-    else fir(s, x, 0.12, z, 0.47 + r(), pick(p.leaves, r))
+    else fir(s, x, 0.12, z, 0.47 + r(), pick(p.leaves, r), snow)
   }
   for (let j = 0; j < 4; j++)
     s.pebble(

@@ -1,0 +1,195 @@
+.sounddesk {
+  --sound-bg: #edefd99e;
+  --sound-radius: 17px;
+  --sound-border: var(--hair);
+  --sound-accent: var(--green);
+  --sound-track: #729e804a;
+  --sound-knob: #fefbef;
+}
+@media (max-width: 390px) {
+  .navgroup .starcount em {
+    display: none;
+  }
+  .navgroup .starcount {
+    padding: 0 9px;
+    margin-right: 1px;
+  }
+  .navgroup {
+    gap: 5px;
+  }
+}
+@media (max-width: 349px) {
+  .navgroup .starcount {
+    display: none;
+  }
+}
+[data-sound-toggle] .sound-off,
+[data-sound-toggle][aria-pressed='true'] .sound-on {
+  display: none;
+}
+[data-sound-toggle][aria-pressed='true'] .sound-off {
+  display: inline;
+}
+[data-sound-toggle] .icon {
+  width: 1.25em;
+  height: 1.25em;
+}
+.sounddesk {
+  margin: 18px 0 12px;
+  padding: 12px 15px 13px;
+  font-size: 14px;
+  background: var(--sound-bg);
+  border-radius: var(--sound-radius);
+  border: 1px solid var(--sound-border);
+}
+.sounddesk-title,
+.sounddesk label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sounddesk-title {
+  margin-bottom: 6px;
+}
+.sounddesk-title strong {
+  font-size: 16px;
+}
+.sounddesk-title span {
+  flex: 1;
+  font-size: 13px;
+  color: var(--sound-accent);
+}
+.sounddesk-title kbd {
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  min-width: 19px;
+  text-align: center;
+  border: 1px solid;
+  border-radius: 4px;
+  opacity: 0.66;
+}
+.sounddesk-title button {
+  height: 32px;
+  width: 32px;
+  box-shadow: none;
+}
+.sounddesk label {
+  display: grid;
+  grid-template-columns: 5.1em minmax(0, 1fr) 3em;
+  min-height: 34px;
+}
+.sounddesk output {
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sounddesk input[type='range'] {
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  height: 30px;
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  touch-action: pan-y;
+  background: linear-gradient(
+      to right,
+      var(--sound-accent) var(--level),
+      var(--sound-track) var(--level)
+    )
+    center/100% 4px no-repeat;
+}
+.sounddesk input::-webkit-slider-thumb {
+  appearance: none;
+  height: 15px;
+  width: 15px;
+  background: var(--sound-accent);
+  border: 2px solid var(--sound-knob);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #001d283d;
+}
+.sounddesk input::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  background: var(--sound-accent);
+  border: 2px solid var(--sound-knob);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #001d283d;
+}
+@media (max-width: 420px) {
+  .sounddesk {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .sounddesk-title {
+    gap: 7px;
+  }
+  .sounddesk-title kbd {
+    display: none;
+  }
+  .sounddesk label {
+    gap: 6px;
+  }
+}
+[data-sound-toggle]:not([data-standby]) .sound-ready,
+[data-sound-toggle][data-standby] .sound-on {
+  display: none;
+}
+.sounddesk-title .now-playing {
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  height: 31px;
+  gap: 7px;
+  margin-right: auto;
+  border-radius: 6px;
+  padding: 0 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--sound-accent);
+}
+.sounddesk-title .now-playing span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  line-height: 1.3;
+}
+.sounddesk-title .now-playing small {
+  font: inherit;
+  line-height: 1.3;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  flex: none;
+  border: 1px solid var(--sound-border);
+  background: var(--sound-bg);
+  padding: 2px 4px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.sounddesk-title .now-playing:hover {
+  background: var(--sound-bg);
+  color: var(--sound-accent);
+  border-color: var(--sound-border);
+}
+.sounddesk-title .now-playing svg,
+.sounddesk-title [data-sound-toggle],
+.sounddesk-title strong {
+  flex: none;
+}
+@media (max-width: 400px) {
+  .sounddesk-title .now-playing {
+    gap: 4px;
+    padding: 0;
+  }
+  .sounddesk-title .now-playing span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .sounddesk-title strong {
+    display: none;
+  }
+}

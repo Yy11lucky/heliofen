@@ -32,6 +32,7 @@ const paths = {
   settings:
     '<circle cx="12" cy="12" r="3.5"/><path d="m9 5 1-3h4l1 3 2 1 3-.4 2 3.5-2.3 2.3v2L22 16l-2 3.5-3-.8-2 1-1 2.3h-4l-1-2.3-2-1-3 .8L2 16l2.3-2.6v-2L2 9l2-3.5L7 6Z"/>',
   book: '<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14M6 9l2 .3M6 13l2 .3m8-4 2-.3m-2 4.3 2-.3"/>',
+  focus: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4.5"/>',
   camera:
     '<rect x="2" y="6" width="20" height="14" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1-3h6l1 3"/>',
   plus: '<path d="M5 12h14M12 5v14"/>',

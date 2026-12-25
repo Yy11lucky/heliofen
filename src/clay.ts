@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { movingGlaze } from './water.ts'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 export type Vec = [number, number, number]
@@ -151,6 +152,7 @@ export const glazeMat = new T.MeshPhongMaterial({
   specular: 0x33555d,
   side: T.DoubleSide,
 })
+movingGlaze(glazeMat)
 export function release(root: T.Object3D) {
   const geometries = new Set<T.BufferGeometry>(),
     materials = new Set<T.Material>()

@@ -13,6 +13,12 @@ Heliofen is a solo, turn-based garden strategy game. The sun moves one sixth of 
 | ![An irrigated garden at Glasshouse](media/glasshouse.png) | ![Sunlight layer showing shadows under the trees](media/sunlight.png) |
 | **Shape the island.** Connected canals water all six neighbouring hexes. | **Plan the next harvest.** Check sunlight and rainfall up to two days ahead. |
 
+## Music and weather
+
+Tap the speaker or start a garden to hear the [original score](assets/sound/README.md). *Sunseed* plays above the clouds. The flute and piano of *Letter on the Water* follow the brighter gardens. *Lantern Orchard* comes in over the snowy and twilight islands.
+
+The sound of a canal or a new building follows its position on screen. Preview tomorrow's weather to hear the wind rise or rain settle in. **Settings → Audio** has separate volume controls for music, effects and ambience. Select the track name to pin a song, or cycle back to **Auto**. **M** toggles mute.
+
 ## Try the first island
 
 1. Choose **Start a garden → Preview a canal → Build**. Tap the gold beacon to check the water route.
@@ -57,7 +63,11 @@ Click or tap a hex to inspect it. Drag to orbit, then scroll or use **+ / −** 
 
 Open the camera to play a time-lapse, drag the day slider or save a clean PNG of a favourite view. The camera keeps each campaign harvest and the last 30 past harvests of longer gardens. Replaying a day leaves the game untouched.
 
-The browser stores the current garden for each island. To move one, use **Settings → Export**, then **Import a garden** on the title screen. Keep the JSON file before clearing browser data or moving between the online and offline editions. No account, external game server or analytics are needed. This edition is silent.
+For a close-up, tap a tile in the album or use **Close-up** to focus on your last selection. Drag horizontally to rotate or vertically to tilt. Zoom with **+ / −** or the mouse wheel. The camera stays on the same tile as the seasons pass. **F** switches back to an overview.
+
+![The mill and canal in a close-up from the album](media/closeup.png)
+
+The browser stores the current garden for each island. To move one, use **Settings → Export**, then **Import a garden** on the title screen. Keep the JSON file before clearing browser data or moving between the online and offline editions. No account, external game server or analytics are needed.
 
 ## Run from source
 
@@ -70,10 +80,10 @@ npm run dev
 npm run verify
 ```
 
-`verify` checks the TypeScript, runs the simulation and layout tests, then bundles the game and fonts into one `dist/index.html`. You can double-click that file offline. The release ZIP includes it along with the licence notices.
+`verify` checks the TypeScript, tests the simulation, layout, models and audio, then bundles the game, recordings and fonts into one `dist/index.html`. You can double-click that file offline. The release ZIP includes it along with the licence notices.
 
 See the [engineering notes](DESIGN.md) for the simulation, renderer, map format and test scenarios.
 
 ## Credits and licence
 
-The rules, levels, 3D models, interface and illustrations were created for Heliofen with AI-assisted development. All screenshots come from the running game. The project uses the [MIT licence](LICENSE). [Three.js](licenses/three.txt) is MIT licensed. [Fraunces](licenses/fraunces.txt) and [Nunito](licenses/nunito.txt) use the SIL Open Font License. English and Simplified Chinese are included.
+The rules, levels, 3D models, interface and illustrations were created for Heliofen with AI-assisted development. [Music and effects](assets/sound/) were generated with OpenAI Sound and edited for this game. All screenshots come from the running game. The project uses the [MIT licence](LICENSE). [Three.js](licenses/three.txt) is MIT licensed. [Fraunces](licenses/fraunces.txt) and [Nunito](licenses/nunito.txt) use the SIL Open Font License. English and Simplified Chinese are included.

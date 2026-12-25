@@ -1,3 +1,4 @@
+import { sound } from './audio.ts'
 import { campaign, chartById, custom, daySeed, types, weather, worldXZ } from './atlas.ts'
 import type { Chart, Build } from './atlas.ts'
 import { costs, refuse, price, isBuild, active, stars, milestones } from './garden.ts'
@@ -87,7 +88,7 @@ export function views(save: Archive) {
     return `<div class="cover appear">
    <header><div class="studio">${crest} <span>${t('苔光群岛', 'Heliofen')}</span></div>
     <div class="navgroup"><span class="starcount">${sym('star')}${starCount(save)} <em>/ 27</em></span>
-     ${iconButton('guide', 'book', t('园丁手册', 'Field guide'))}${iconButton('prefs', 'settings', t('设置', 'Settings'))}
+     ${sound.button(zh, 'circle')}${iconButton('guide', 'book', t('园丁手册', 'Field guide'))}${iconButton('prefs', 'settings', t('设置', 'Settings'))}
      <button class="circle" data-do="lang">${t('EN', '中')}</button></div></header>
    <main class="intro"><div class="flourish"><i></i>${sym('light')}<i></i></div>
     <h1>Heliofen</h1>
@@ -100,7 +101,7 @@ export function views(save: Archive) {
      ${btn('free', 'dice', t('自由花园', 'Open garden'), 'quiet')}
     </div>
    </main>
-   <footer><button data-do="import">${sym('open')}${t('导入花园', 'Import a garden')}</button><span class="edition">HELIOFEN &nbsp;·&nbsp; 1.0</span></footer></div>`
+   <footer><button data-do="import">${sym('open')}${t('导入花园', 'Import a garden')}</button><span class="edition">HELIOFEN &nbsp;·&nbsp; 1.1</span></footer></div>`
   }
   function modal(title: string, body: string, cls = '', close = true, sub = '') {
     return `<div class="scrim"><section class="sheet appear ${cls}" role="dialog" aria-label="${title}" aria-modal="true">
@@ -205,6 +206,7 @@ export function views(save: Archive) {
           t('减少动态效果', 'Reduce motion'),
           save.reduced ? t('开', 'On') : t('关', 'Off'),
         ) +
+        sound.panel(zh, 'circle') +
         (inGame
           ? `<div class="duo">${btn('export', 'save', t('导出花园', 'Export'))}${btn('reset', 'cycle', t('重开本岛', 'Restart'))}</div>`
           : '') +
@@ -295,7 +297,7 @@ export function views(save: Archive) {
       c.name[lang],
     )
   }
-  function gallery(s: State, index: number, playing: boolean) {
+  function gallery(s: State, index: number, playing: boolean, closeup: boolean) {
     const last = s.album.length,
       pic = s.album[index] || s
     const action = playing ? t('暂停回看', 'Pause') : t('播放回顾', 'Play time-lapse')
@@ -303,7 +305,13 @@ export function views(save: Archive) {
      ${last ? iconButton('play-album', playing ? 'pause' : 'play', action) : ''}
      <span><b>${t('第 ', 'Day ')}${pic.day}${t(' 天', '')}</b><small>${sym('life')}${pic.life}</small></span>
      ${last ? `<input type="range" min="0" max="${last}" value="${index}" step="1" id="scrub" aria-label="${t('选择日期', 'Choose a day')}"/>` : ''}
-     </div><div class="photo-controls">
+     </div>
+     <div class="photo-lens paper">
+     ${btn('focus-photo', closeup ? 'atlas' : 'focus', closeup ? t('全岛', 'Overview') : t('特写', 'Close-up'), 'green')}
+     ${iconButton('minus', 'minus', t('缩小', 'Zoom out'))}
+     ${iconButton('plus', 'plus', t('放大', 'Zoom in'))}
+     </div>
+     <div class="photo-controls">
      ${iconButton('rotate-L', 'prev', t('左旋', 'Left'))}${btn('snap', 'camera', t('保存照片', 'Save photo'), 'green')}
      ${iconButton('rotate-R', 'next', t('右旋', 'Right'))}${iconButton('leave-photo', 'close', t('退出', 'Exit'))}
      </div></div>`

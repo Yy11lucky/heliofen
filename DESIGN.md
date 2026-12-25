@@ -30,6 +30,13 @@ Stable map identifiers, tile order and the order of `types` are part of the save
 - [Labels](src/labels.ts) projects clickable beacon badges around the island. If a tower would cover another hex centre, the label searches the perimeter for a clear spot. [Sky](src/sky.ts) draws cloud banks, drifting islands, an airship, pollen and weather.
 - [Main](src/main.ts) routes keyboard, pointer and touch events. Picking intersects a plane, then rounds the axial coordinate in cube space. The photo command renders again before reading the canvas, keeping controls outside the saved image.
 
+## Close views, weather and sound
+
+- [Village](src/village.ts) builds curved roof tiles, timber frames, shutters, vanes and moving mill parts. [Water](src/water.ts) uses the game clock and the selected day's weather for surface movement and rain rings. Cloud tints are baked into the cloud geometry, with weather applied to the whole bank.
+- The [stage](src/stage.ts) chooses tiles on the ground plane during play. In the album it can intersect each model directly, so tapping the top of a windmill frames its own hex. Focus stays in axial coordinates while the day changes and does not enter the journal.
+- [Action feedback](src/flourish.ts) uses a reusable buffer for at most 208 droplets or sparks. A legal move resets the burst. Undo, photos and reduced motion clear it. The island still shows the underlying change when motion is reduced.
+- [Sound](src/audio.ts) uses the same projected weather as the scene. A new object is panned relative to the viewer. Only successful actions trigger construction and harvest sounds. The [mixer](src/mixer.ts) primes short cues on the first gesture, decodes longer tracks on demand and suspends on page hide. Its separate `heliofen.mix.1` and `heliofen.mix.1.track` keys are independent of garden exports.
+
 ## Designing an island
 
 Add a chart to [the atlas](src/atlas.ts) with a stable identifier, a name in both languages, radius, theme, seed, season length and target. The origin already has a spring. Declare other wells, missing cells, rocks and beacons on distinct coordinates within the radius. Give the weather cycle at least one entry. Keep a clear approach to each beacon and unlock the lens before asking for a Prism.
@@ -47,4 +54,4 @@ Run `npm run verify` with Node.js 22.18+.
 - [Label tests](test/labels.test.mjs) project the nine starting boards at 36 angles in three viewport layouts. Each checks that a pin leaves the other hex centres clear.
 - For visual checks, open the local development build, use the light layer at Glasshouse, rotate Heart of Summer in portrait view and scrub an exported garden after importing it into a clean profile.
 
-The release build in [scripts/build.mjs](scripts/build.mjs) embeds the JavaScript, CSS, fonts, favicon and licence notices in one file. There are no network requests for game assets during play.
+The release build in [scripts/build.mjs](scripts/build.mjs) embeds the JavaScript, CSS, fonts, music, effects, favicon and licence notices in one file. There are no network requests for game assets during play.

@@ -117,22 +117,51 @@ export function apple(
       [x1, y1, z1],
       [b, b * 1.08, b],
       [0, a, 0],
-      10,
+      13,
     )
+    for (let j = 0; j < (fruit ? 9 : 3); j++) {
+      const k = a + j * 2.4
+      const lift = 0.17 + Math.sin(j * 5) * 0.57
+      const scale = Math.sqrt(1 - lift * lift) * b
+      const pos: Vec = [x1 + Math.cos(k) * scale, y1 + lift * b, z1 + Math.sin(k) * scale]
+      s.pearl(
+        light(leaves, 0.86 + ((j * 11) % 5) * 0.128),
+        pos,
+        [b * 0.188, b * 0.315, b * 0.103],
+        [0.13, -k + Math.PI * 0.5, j % 2 ? 0.79 : -0.71],
+        6,
+      )
+    }
     if (fruit)
       for (let j = 0; j < 3; j++) {
         const k = a + 2 * j
         const at: Vec = [
-          x1 + Math.cos(k) * b * 0.9,
+          x1 + Math.cos(k) * b * 0.962,
           y1 + b * (rnd() - 0.28) * 0.81,
-          z1 + Math.sin(k) * b * 0.9,
+          z1 + Math.sin(k) * b * 0.962,
         ]
         s.pearl(
           j % 2 === 0 ? 0xff6336 : 0xffcb51,
           at,
-          [h * 0.042, h * 0.047, h * 0.045],
+          [h * 0.051, h * 0.054, h * 0.052],
           [0, 0, 0.34],
-          7,
+          8,
+        )
+        const stem: Vec = [at[0] + h * 0.015, at[1] + h * 0.074, at[2]]
+        s.stick(bark, at, stem, 0.007, 0.005, 4)
+        s.pearl(
+          0x98bf4f,
+          [stem[0] + h * 0.019, stem[1] - 0.003, stem[2]],
+          [h * 0.032, h * 0.014, h * 0.019],
+          [0, k, 0.49],
+          6,
+        )
+        s.pearl(
+          0xffefa8,
+          [at[0] + h * 0.012, at[1] + h * 0.029, at[2] + h * 0.036],
+          [h * 0.012, h * 0.011, h * 0.013],
+          [0, 0, 0],
+          5,
         )
       }
   }
@@ -186,6 +215,19 @@ export function mushroom(s: Clay, x: number, y: number, z: number, h: number, c:
       [0, 0, 0],
       6,
     )
+  }
+  if (h > 0.38) {
+    for (let j = 0; j < 10; j++) {
+      const a = (j * Math.PI) / 5 + 0.277
+      const r = h * (j % 2 ? 0.057 : 0.032)
+      s.pearl(
+        0xffffdc,
+        [x + Math.cos(a) * h * 0.438, y + h * (j % 2 ? 0.921 : 0.886), z + Math.sin(a) * h * 0.438],
+        [r, r * 0.48, r],
+        [-0.7, Math.PI / 2 - a, 0],
+        6,
+      )
+    }
   }
   s.pearl(0xffefcf, [x, y + h * 1.084, z], [h * 0.103, h * 0.026, h * 0.103])
 }

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { Flourish } from './flourish.ts'
+import { currents } from './water.ts'
 import { placePin } from './labels.ts'
 import type { Box, Point } from './labels.ts'
 import { Clay, release, glowMat } from './clay.ts'
@@ -33,10 +35,16 @@ function skyhare() {
     bunny.pearl(cream, [sign * 0.077, 0.521, 0.096], [0.067, 0.179, 0.054], [-0.17, 0, sign * -0.171])
     bunny.pearl(0xf29686, [sign * 0.078, 0.532, 0.144], [0.036, 0.111, 0.024], [-0.17, 0, sign * -0.171])
     bunny.pearl(0x3c2b2a, [sign * 0.092, 0.354, 0.275], [0.021, 0.026, 0.019])
+    bunny.pearl(0xffffff, [sign * 0.088, 0.365, 0.291], [0.008, 0.008, 0.008])
+    bunny.pearl(0xf9ada4, [sign * 0.117, 0.321, 0.254], [0.029, 0.016, 0.017], [0, sign * 0.46, 0])
+    bunny.pearl(0xfffbec, [sign * 0.034, 0.306, 0.296], [0.043, 0.035, 0.023])
+    bunny.pearl(cream, [sign * 0.137, 0.191, 0.198], [0.051, 0.085, 0.064], [0.48, 0, sign * 0.19])
     bunny.pearl(cream, [sign * 0.106, 0.079, 0.101], [0.072, 0.076, 0.1])
   }
   bunny.ring(ginger, [0, 0.234, 0.078], 0.159, 0.035)
-  bunny.pearl(ginger, [0, 0.305, 0.306], [0.024, 0.018, 0.016])
+  bunny.pearl(0xedab19, [0, 0.204, 0.244], [0.034, 0.036, 0.032])
+  bunny.pearl(0x523626, [0, 0.203, 0.271], [0.009, 0.014, 0.007])
+  bunny.pearl(ginger, [0, 0.305, 0.32], [0.024, 0.018, 0.016])
   bunny.pearl(cream, [0, 0.218, -0.216], [0.081, 0.086, 0.097])
   return bunny.mesh()
 }
@@ -54,10 +62,14 @@ export class Stage {
   active = halo(0xfff890, 0.064)
   hover = halo(0xf1fce9, 0.035)
   critter = skyhare()
+  effects = new Flourish()
   all!: State
   flux!: Projection
   selected = ''
   focus = ''
+  closeup = ''
+  lensZoom = 1
+  tilt = 0.49
   mask: Lens = 'land'
   path: string[] = []
   boardID = ''
@@ -123,6 +135,7 @@ export class Stage {
     this.viewH =
       Math.max((span * h) / Math.max(area.w, 80), (boardH * h) / Math.max(90, area.h)) /
       (this.hero ? 1 : this.zoom)
+    if (this.closeup && !this.hero) this.viewH = Math.max(3.86, 3.92 / ratio) / this.lensZoom
     this.labelAngle = NaN
     this.viewW = this.viewH * ratio
     this.viewX = (0.5 - (area.x + area.w / 2) / w) * this.viewW
@@ -138,7 +151,8 @@ export class Stage {
   placeCamera() {
     if (!this.all) return
     const a = this.angle + (this.hero && !this.reduced ? Math.sin(this.time * 0.12) * 0.069 : 0)
-    const elevation = this.hero ? 0.561 : 0.822
+    const subject = this.closeup && this.all.tiles[this.closeup]
+    const elevation = this.hero ? 0.561 : subject ? this.tilt : 0.822
     const camera = this.camera,
       shoulder = new T.Vector3(
         Math.sin(a) * Math.cos(elevation),
@@ -147,16 +161,30 @@ export class Stage {
       )
     const side = new T.Vector3(Math.cos(a), 0, -Math.sin(a))
     const up = new T.Vector3().crossVectors(shoulder, side)
-    this.center
-      .set(0, this.hero ? -0.477 : 0.128, 0)
-      .addScaledVector(side, this.viewX)
-      .addScaledVector(up, this.viewY)
+    const [x, z] = subject ? worldXZ(subject.q, subject.r) : [0, 0]
+    const centerY = subject
+      ? ((
+          {
+            mill: 1.06,
+            wood: 0.75,
+            lodge: 0.76,
+            rock: 0.81,
+            canal: 0.18,
+            field: 0.18,
+            altar: 0.87,
+          } as Partial<Record<typeof subject.kind, number>>
+        )[subject.kind] ?? 0.51)
+      : this.hero
+        ? -0.477
+        : 0.128
+    this.center.set(x, centerY, z).addScaledVector(side, this.viewX).addScaledVector(up, this.viewY)
     camera.position.copy(this.center).addScaledVector(shoulder, 39)
     camera.lookAt(this.center)
     camera.updateMatrixWorld()
   }
   create(s: State, hero = false) {
-    const keep = [this.active, this.hover, this.critter]
+    this.effects.clear()
+    const keep = [this.active, this.hover, this.critter, this.effects.root]
     for (const o of keep) o.removeFromParent()
     release(this.scene)
     this.cells.clear()
@@ -169,7 +197,7 @@ export class Stage {
     this.island = new T.Group()
     const c = chartById(s.id),
       p = colours[c.theme]
-    this.env = sky(p, hero)
+    this.env = sky(p, hero, c.theme)
     this.scene.add(this.env.layer, this.island)
     this.island.add(terrain(s, p, c.radius, hero), ...keep)
     this.active.visible = false
@@ -203,6 +231,9 @@ export class Stage {
       .map(([id, t]) => [id, new T.Vector3(...groundPoint(t, 1.64))])
     this.angle = this.target = hero ? 0.395 : 0.28
     this.zoom = 1
+    this.closeup = ''
+    this.lensZoom = 1
+    this.tilt = 0.49
     this.mask = 'land'
     this.path = []
     this.focus = ''
@@ -259,7 +290,20 @@ export class Stage {
       [dx, dz] = worldXZ(dq, dr)
     if (this.hero) this.keyLight.position.set(6.7, 12, 5.8)
     else this.keyLight.position.set(-dx * 7, f.sky === 'mist' ? 7 : 10, -dz * 7)
-    this.keyLight.intensity = !this.hero && f.sky === 'rain' ? 1.51 : 2.18
+    this.keyLight.intensity = this.hero
+      ? 2.24
+      : { rain: 1.31, mist: 1.71, warm: 2.375, clear: 2.18, wind: 2.14 }[f.sky]
+    this.keyLight.color.set(
+      this.hero
+        ? 0xffefd2
+        : f.sky === 'warm'
+          ? 0xffce95
+          : f.sky === 'rain'
+            ? 0xceeaff
+            : c.theme === 'dusk'
+              ? 0xffddbb
+              : 0xffedc3,
+    )
     this.renderer.shadowMap.needsUpdate = true
     this.tint()
   }
@@ -344,16 +388,37 @@ export class Stage {
     const key = hex(q, r)
     return this.all.tiles[key] ? key : ''
   }
+  // Only photo mode raycasts against the actual animated meshes. During
+  // play, selecting the footprint through an overhanging roof stays possible.
+  subject(x: number, y: number) {
+    this.pointer.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2)
+    this.ray.setFromCamera(this.pointer, this.camera)
+    let nearest = Infinity,
+      id = ''
+    const hits: T.Intersection[] = []
+    for (const [key, cell] of this.cells) {
+      hits.length = 0
+      this.ray.intersectObject(cell.root, true, hits)
+      if (hits.length && hits[0].distance < nearest) {
+        nearest = hits[0].distance
+        id = key
+      }
+    }
+    return id || this.pick(x, y)
+  }
   rotate(dir: number) {
     this.target += (dir * Math.PI) / 3
   }
   closer(factor: number) {
-    this.zoom = clamp(this.zoom * factor, 0.72, 1.64)
+    if (this.closeup) this.lensZoom = clamp(this.lensZoom * factor, 0.52, 1.76)
+    else this.zoom = clamp(this.zoom * factor, 0.72, 1.64)
     this.adjust()
   }
   tick(dt: number) {
     this.time += dt * (this.reduced ? 0.17 : 1)
     const t = this.time
+    currents.clock.value = t
+    currents.rain.value = !this.hero && this.flux.sky === 'rain' ? 1 : 0
     this.angle += (this.target - this.angle) * (this.reduced ? 1 : 1 - Math.exp(-dt * 11.3))
     this.placeCamera()
     this.env.update(
@@ -368,9 +433,11 @@ export class Stage {
     for (const patch of this.cells.values()) for (const anim of patch.anims) this.animate(anim, t)
     this.active.position.y = 0.09 + 0.025 * Math.sin(t * 3.5)
     const hop = Math.max(0, Math.sin(t * 3.32)) ** 3
-    this.critter.position.set(this.hero ? 0.51 : 0.846, 0.087 + hop * 0.116, this.hero ? 1.89 : 0.581)
+    this.critter.position.set(this.hero ? 0.354 : 0.846, 0.087 + hop * 0.116, this.hero ? 2.276 : 0.581)
     this.critter.rotation.y = 0.446 + Math.sin(t * 0.813) * 0.747
     this.critter.scale.setScalar(this.hero ? 1.18 : 0.765)
+    if (this.reduced) this.effects.clear()
+    else this.effects.tick(dt, (innerHeight * this.renderer.getPixelRatio()) / this.viewH)
     this.renderer.render(this.scene, this.camera)
     if (!this.layout || this.hero || this.labelAngle === this.angle) return
     this.labelAngle = this.angle
@@ -409,7 +476,23 @@ export class Stage {
   animate({ obj: o, phase, mode, y }: Anim, t: number) {
     const a = t + phase
     if (mode === 'sails') o.rotation.z = phase - t * (this.flux.sky === 'wind' ? 1.24 : 0.646)
-    else if (mode === 'bee') {
+    else if (mode === 'flutter') {
+      o.visible = this.hero || this.flux.sky !== 'rain'
+      o.position.set(
+        0.781 * Math.cos(0.91 * a),
+        0.964 + 0.18 * Math.sin(a * 2.4),
+        0.67 * Math.sin(a * 0.91),
+      )
+      o.rotation.set(0.21 * Math.sin(1.41 * a), -a * 0.91 + Math.PI, 0.184 * Math.cos(0.79 * a))
+      const angle = 0.53 + 0.64 * Math.sin(t * 17.1 + phase)
+      o.children[0].rotation.z = -angle
+      o.children[1].rotation.z = angle
+    } else if (mode === 'eddy') {
+      o.rotation.y = a * 1.25
+      o.rotation.x = 0.286 * Math.sin(a)
+      o.children[0].rotation.z = -a * 0.46
+      o.children[1].position.y = 0.32 + 0.266 * Math.sin(a * 1.64)
+    } else if (mode === 'bee') {
       o.position.set(
         Math.sin(a * 1.852) * 0.597,
         y + Math.sin(a * 3.79) * 0.174,
@@ -420,7 +503,8 @@ export class Stage {
     else if (mode === 'smoke') {
       const u = mod(a, tau) / tau
       o.position.set(-0.39 - u * u * 0.576, y + u * 1.146, -0.251 + 0.071 * Math.sin(a))
-      o.scale.setScalar(0.118 + Math.sin(u * Math.PI) * 1.53)
+      o.scale.setScalar(0.36 + Math.sin(u * Math.PI) * 1.72)
+      if (o instanceof T.Mesh) o.material.opacity = 0.69 * Math.pow(1 - u, 0.56) * Math.min(1, u * 16)
     }
   }
 }

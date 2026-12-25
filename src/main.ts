@@ -1,5 +1,7 @@
+import { sound, landscape, gardenCue } from './audio.ts'
 import { campaign, chartById, daySeed, custom, mod, types, dirs, worldXZ, clamp } from './atlas.ts'
 import type { Chart, Build } from './atlas.ts'
+import { still } from './still.ts'
 import { Stage } from './stage.ts'
 import { develop } from './album.ts'
 import type { Lens } from './stage.ts'
@@ -82,7 +84,9 @@ let currentScroll = 0
 let photoIndex = 0,
   playing = false,
   advanceAt = 0
-let drag: undefined | { x: number; y: number; id: number; start: number; moved: boolean }
+let drag: undefined | { x: number; y: number; id: number; start: number; moved: boolean; tilt: number }
+let photoSubject = '',
+  savedZoom = 1
 let stamp = performance.now(),
   slow = 0
 const run = () => journal!.board
@@ -93,6 +97,7 @@ function setupHome() {
   selected = ''
   stage.layout = undefined
   stage.home()
+  landscape()
   display()
 }
 function start(c: Chart, reset = false, imported?: State) {
@@ -126,6 +131,7 @@ function chooseNext(id: string) {
     return
   }
   selected = id
+  sound.play(s.tiles[id].kind === 'spring' || s.tiles[id].kind === 'canal' ? 'drop' : 'tap', 0.72)
   display()
 }
 function tip() {
@@ -173,6 +179,14 @@ function doMove(a: Action) {
   }
   if (!journal.apply(a)) return
   const cur = run()
+  let side = 0
+  if ('at' in a) {
+    const { q, r } = s.tiles[a.at]
+    const [x, z] = worldXZ(q, r)
+    side = clamp((x * Math.cos(stage.angle) - z * Math.sin(stage.angle)) * 0.09, -0.68, 0.68)
+  }
+  if (!save.reduced) stage.effects.show(a, s, cur)
+  gardenCue(a, side, a.type === 'harvest' && project(s).awaken.length > 0, cur.over)
   commit()
   if (a.type === 'harvest') {
     const n = project(s).awaken.length
@@ -242,7 +256,9 @@ function scrub(index: number, play = false) {
       sym('life') +
       current.life +
       '</small>'
-  stage.sync(current, project(current))
+  const flux = project(current)
+  stage.sync(current, flux)
+  landscape(flux.sky, chartById(run().id).theme)
   stage.tick(0)
 }
 function updateBoard() {
@@ -259,6 +275,7 @@ function updateBoard() {
   stage.mask = photo ? 'land' : mask
   stage.path = !photo && s.tiles[selected]?.kind === 'altar' ? waterPath(s, trueFlux, selected) : []
   stage.sync(display, flux)
+  landscape(flux.sky, chartById(run().id).theme)
   stage.highlight(photo ? '' : selected)
   stage.highlight('', true)
   view = { journal, selected, tool, dir, mask, forecast, display, flux, trueFlux }
@@ -377,7 +394,7 @@ function display() {
       }
     }
   } else if (!journal) app.innerHTML = V.home()
-  else if (photo) app.innerHTML = V.gallery(run(), photoIndex, playing)
+  else if (photo) app.innerHTML = V.gallery(run(), photoIndex, playing, !!stage.closeup)
   else {
     app.innerHTML = V.play(view!)
     const tools = app.querySelector('.racks') as HTMLElement
@@ -418,6 +435,7 @@ function sun() {
 function rewind(redo: boolean) {
   if (!journal || popup || photo) return
   if (redo ? journal.redo() : journal.undo()) {
+    stage.effects.clear()
     selected = ''
     forecast = 0
     commit()
@@ -432,6 +450,8 @@ function close() {
     incoming = null
   } else if (photo) {
     photo = false
+    stage.closeup = ''
+    stage.zoom = savedZoom
     playing = false
     if (run().over) popup = 'results'
   } else if (!journal) return
@@ -480,6 +500,19 @@ app.addEventListener('input', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.id === 'seed-input') previewSeed(e.target)
   if (e.target instanceof HTMLInputElement && e.target.id === 'scrub') scrub(e.target.valueAsNumber)
 })
+function changeSubject(id: string) {
+  if (!photo || !journal) return
+  const entering = !!id && !stage.closeup
+  stage.closeup = id
+  if (id) photoSubject = id
+  if (entering) {
+    stage.tilt = 0.49
+    stage.lensZoom = 1
+  }
+  if (!id) stage.zoom = 1
+  display()
+  if (entering) say(V.t('轻点切换特写，拖动调整角度', 'Tap a tile to focus. Drag to orbit and tilt.'))
+}
 function handle(id: string) {
   const { t } = V
   if (id === 'back' || id === 'leave-photo') {
@@ -568,6 +601,12 @@ function handle(id: string) {
     return
   }
   if (id === 'photo' || id === 'watch') {
+    stage.effects.clear()
+    savedZoom = stage.zoom
+    stage.zoom = 1
+    stage.closeup = ''
+    photoSubject =
+      selected || Object.keys(run().tiles).find((id) => run().tiles[id].kind === 'spring') || ''
     selected = ''
     forecast = 0
     photo = true
@@ -577,16 +616,25 @@ function handle(id: string) {
     display()
     return
   }
+  if (id === 'focus-photo' && photo) {
+    changeSubject(stage.closeup ? '' : photoSubject)
+    return
+  }
   if (id === 'play-album') {
     scrub(photoIndex === run().album.length ? 0 : photoIndex, !playing)
     return
   }
   if (id === 'snap') {
-    const selectedDay = picture().day
-    stage.tick(0)
-    canvas.toBlob((blob) => {
-      if (blob) download(blob, 'heliofen-' + run().id + '-' + selectedDay + '.png')
-    }, 'image/png')
+    const file =
+      'heliofen-' + run().id + '-day-' + picture().day + (stage.closeup ? '-detail' : '') + '.png'
+    still(
+      stage.renderer,
+      () => stage.tick(0),
+      (blob) => {
+        if (blob) download(blob, file)
+        else say(t('照片生成失败', 'Could not save the photo'))
+      },
+    )
     return
   }
   if (id === 'next-island') {
@@ -710,11 +758,39 @@ function handle(id: string) {
 }
 app.addEventListener('click', (e) => {
   const el = (e.target as Element).closest<HTMLButtonElement>('button[data-do]')
-  if (el && !el.disabled) handle(el.dataset.do!)
+  if (el && !el.disabled) {
+    const id = el.dataset.do!
+    if (!['make', 'turn', 'grow', 'pass', 'clear', 'harvest'].includes(id) && !id.startsWith('gift-')) {
+      const leaf =
+        id === 'begin' ||
+        id === 'daily' ||
+        id === 'continue' ||
+        id === 'new-free' ||
+        id.startsWith('island-')
+      sound.play(
+        leaf
+          ? 'glint'
+          : id === 'tool-canal'
+            ? 'drop'
+            : id.startsWith('ahead-') || id === 'photo' || id === 'snap'
+              ? 'crystal'
+              : 'tap',
+        leaf ? 0.47 : 0.69,
+      )
+    }
+    handle(id)
+  }
 })
 canvas.addEventListener('pointerdown', (e) => {
   if (!journal || popup || drag) return
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, start: stage.angle, moved: false }
+  drag = {
+    x: e.clientX,
+    y: e.clientY,
+    id: e.pointerId,
+    start: stage.angle,
+    moved: false,
+    tilt: stage.tilt,
+  }
   canvas.setPointerCapture(e.pointerId)
 })
 canvas.addEventListener('pointermove', (e) => {
@@ -725,6 +801,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (Math.hypot(dx, dy) > 6) drag.moved = true
     if (drag.moved) {
       stage.angle = stage.target = drag.start - dx * 0.009
+      if (photo && stage.closeup) stage.tilt = clamp(drag.tilt + dy * 0.006, 0.29, 1.24)
       stage.highlight('', true)
     }
   } else if (e.pointerType === 'mouse' && !photo) {
@@ -736,7 +813,15 @@ canvas.addEventListener('pointerup', (e) => {
   if (!drag || drag.id !== e.pointerId) return
   const moved = drag.moved
   drag = undefined
-  if (moved || photo || !journal || popup) return
+  if (moved || !journal || popup) return
+  if (photo) {
+    const key = stage.subject(e.clientX, e.clientY)
+    if (key && key !== stage.closeup) {
+      sound.play('crystal', 0.51)
+      changeSubject(key)
+    }
+    return
+  }
   const at = stage.pick(e.clientX, e.clientY)
   if (!at) {
     if (selected) handle('cancel')
@@ -781,7 +866,11 @@ window.addEventListener('keydown', (e) => {
     stage.rotate(e.code === 'KeyQ' ? -1 : 1)
     return
   }
-  if (photo) return
+  if (photo) {
+    if (!e.ctrlKey && e.code === 'KeyF') handle('focus-photo')
+    if (e.code === 'Equal' || e.code === 'Minus') stage.closer(e.code === 'Equal' ? 1.15 : 1 / 1.15)
+    return
+  }
   if (e.code === 'KeyZ' || e.code === 'KeyY') {
     e.preventDefault()
     rewind(e.code === 'KeyY' || e.shiftKey)
@@ -824,6 +913,7 @@ function frame(now: number) {
   stage.tick(Math.min(dt, 0.096))
   sun()
 }
+sound.bind('crystal', ['tap', 'soil', 'canal', 'drop', 'joinery', 'glint', 'bloom'])
 settings()
 setupHome()
 requestAnimationFrame(frame)
